@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <meta name="theme-color" content="#090E1A" media="(prefers-color-scheme: dark)">
+
+  <meta name="theme-color" content="#F1F5F9" media="(prefers-color-scheme: light)">
+
+  <meta name="description" content="Bitácora de relevos de Onda Viva - Control de emisión, programación y presentación de canales">
+
+  <meta name="keywords" content="radio, onda viva, relevos, bitácora, emisión, control">
+
+  <meta name="author" content="Onda Viva">
+
+  <!-- Open Graph para compartir -->
+
+  <meta property="og:title" content="Onda Viva | Bitácora de Relevos">
+
+  <meta property="og:description" content="Control de emisión y bitácora de relevos de Onda Viva">
+
+  <meta property="og:type" content="website">
+
+  <meta property="og:image" content="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDI4IiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzA5MEUxQSIvPjwvc3ZnPg==">
+
+  <!-- PWA Support -->
+
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiT25kYSBWaXZhIiwic2l6ZSI6NjAsImFkbGlzc2lvbiI6MiwicmVzb2x1dGlvbnMiOlt7Im5hbWUiOiJNYWluVGFuZyIsImFkbGlzc2lvbiI6IjAiLCJ2ZXJ5bmFtZSI6IkpFT0QifV0sImlkZW50aWZpY2F0aW9uIjoiT25kYVZpdGEtQml0YWNob3IiLCJpYXQiOjE3MDk0MjAwMDAsInZlcnNpb24iOiIxLjB9">
+
+  <title>Onda Viva | Bitácora de Relevos</title>
+
+  <link rel="stylesheet" href="estilos.css">
+
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIHZpZXdCb3g9IjAgMCAzNCAzNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjIgMTBMMCAyMEgyOEMzMi44ODMgMjAgMzYgMTcuMjI1IDM2IDEyLjU1N0gieCAyMC41NXBsdWdlIiBmaWxsPSIjMDk1RTE2Ii8+PHBhdGggZD0iTTQgMjRMMjQgMjRaNjQ1NiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==" type="image/svg+xml">
+
+  <meta name="apple-mobile-web-app-title" content="Onda Viva">
+
+  <meta name="mobile-web-app-capable" content="yes">
+
+<body>
+
+
+
+  <!-- Skip link for accessibility - skip to main content -->
+
+  <a href="#main-content" class="skip-link" aria-label="Saltar al contenido principal">Saltar a contenido</a>
+
+
+
+  <!-- Barra superior fija con navegación y copia de seguridad -->
+
+  <div class="topbar-sticky no-print">
+
+    <header class="cabecera">
+
+      <div class="marca">
+
+        <div id="iconoMarca" class="icono-marca" aria-hidden="true">OV</div>
+
+        <div class="marca-info">
+
+          <h1>Onda Viva <span id="navidadMarcaCopo" class="oculto" aria-hidden="true">❄️</span></h1>
+
+          <p class="subtitulo">Bitácora de Relevos · Control de Emisión</p>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="cabecera-controles">
+
+        <!-- Dock 1: Tema visual + Sonido (visible en escritorio y móvil) -->
+
+        <div class="dock-grupo">
+
+          <div class="tema-picker-wrap" id="temaPickerWrap">
+
+            <button type="button" id="btnTemaVisual" class="btn-dock btn-tema-trigger" aria-expanded="false" aria-haspopup="listbox" title="Elegir tema visual">
+
+              <span id="temaEmojiActual" aria-hidden="true">🌙</span>
+
+              <span class="tema-btn-texto">Tema</span>
+
+              <span class="tema-caret" aria-hidden="true">▼</span>
+
+            </button>
+
+            <div id="menuTemaVisual" class="tema-dropdown oculto" role="listbox" aria-label="Seleccionar tema visual">
+
+              <div class="tema-dropdown-titulo">Estilo de Cabina</div>
+
+              <div id="listaTemasOpciones" class="tema-opciones-lista"></div>
+
+            </div>
+
+          </div>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <button type="button" id="btnToggleSonido" class="btn-dock" title="Efectos de sonido de radio (Web Audio API)">🔊</button>
+
+        </div>
+
+
+
+        <!-- Dock 2: Respaldo y Reinicio (escritorio) -->
+
+        <div class="header-acciones dock-grupo">
+
+          <button type="button" id="btnDescargarCopia" class="btn-dock" title="Descargar copia de seguridad en JSON">↓ Respaldo</button>
+
+          <button type="button" id="btnCargarCopia" class="btn-dock" title="Restaurar datos desde archivo JSON">↑ Restaurar</button>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <button type="button" id="btnReiniciarTodo" class="btn-dock btn-dock-danger" title="Borrar todos los datos y empezar de cero">↺ Reiniciar</button>
+
+          <input type="file" id="inputCargarCopia" accept=".json" class="oculto">
+
+        </div>
+
+
+
+        <button id="btnMenuMovil" class="menu-hamburguesa" aria-label="Abrir opciones y respaldo" aria-expanded="false" aria-controls="menuMovilOpciones">
+
+          <span aria-hidden="true"></span>
+
+          <span aria-hidden="true"></span>
+
+          <span aria-hidden="true"></span>
+
+        </button>
+
+      </div>
+
+    </header>
+
+
+
+    <div id="menuMovilOpciones" class="menu-movil-opciones oculto">
+
+      <p class="menu-movil-etiqueta">Copia de seguridad y datos</p>
+
+      <div class="menu-movil-grid">
+
+        <button type="button" id="btnDescargarCopiaMovil" class="btn-ghost">↓ Respaldo JSON</button>
+
+        <button type="button" id="btnCargarCopiaMovil" class="btn-ghost">↑ Restaurar JSON</button>
+
+      </div>
+
+      <button type="button" id="btnReiniciarTodoMovil" class="btn-ghost btn-ghost-danger btn-full" style="margin-top:0.5rem;">↺ Empezar de cero</button>
+
+    </div>
+
+
+
+
+  </div>
+
+
+
+  <main id="main-content" class="contenedor">
+
+    <!-- Toast notifications with aria-live for screen readers -->
+
+    <div id="toastContainer" aria-live="polite" aria-atomic="true" class="toast-container no-print" role="status"></div>
+
+
+
+    <!-- Alerta preventiva en vivo (<= 30 min o EN VIVO AHORA) -->
+
+    <div id="alertaPreventivaVivo" class="alerta-preventiva oculto no-print" role="alert" aria-live="assertive">
+
+      <div class="alerta-texto-wrap">
+
+        <strong>🚨 Alerta preventiva de emisión en vivo</strong>
+
+        <p id="alertaPreventivaTexto"></p>
+
+      </div>
+
+      <div class="alerta-preventiva-acciones">
+
+        <button type="button" id="btnResolverSosPreventiva" class="btn-danger-solid">Resolver en S.O.S.</button>
+
+        <button type="button" id="btnOcultarAlertaPreventiva" class="btn-outline-gris">Ocultar</button>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Alerta visible para relevos pendientes de hoy y mañana -->
+
+    <div id="alertaPendientes" class="alerta-pendientes oculto no-print" role="alert" aria-live="assertive">
+
+      <div class="alerta-texto-wrap">
+
+        <strong id="alertaTitulo">Atención: relevos pendientes</strong>
+
+        <p id="alertaTexto"></p>
+
+      </div>
+
+      <button id="btnIrARelevosPendientes" class="btn-outline-dorado">Ver pendientes</button>
+
+    </div>
+
+
+
+    <!-- Banner inicial cuando no hay datos -->
+
+    <div id="bannerBienvenida" class="banner-bienvenida oculto no-print">
+
+      <div class="banner-contenido">
+
+        <h3>¡Bienvenida a la Bitácora de Relevos de Onda Viva!</h3>
+
+        <p>Configura tu emisora en 3 pasos sencillos o carga los datos de ejemplo para probar todo al instante.</p>
+
+        <div class="banner-pasos-grid">
+
+          <button type="button" class="banner-paso-btn" data-go-tab="vista-canales">
+
+            <span class="banner-paso-num">Paso 1 · Canales</span>
+
+            <strong>Crea tus emisoras</strong>
+
+            <span class="banner-paso-desc">Ej: Señal Juvenil 104.5 FM</span>
+
+          </button>
+
+          <button type="button" class="banner-paso-btn" data-go-tab="vista-programacion">
+
+            <span class="banner-paso-num">Paso 2 · Programación</span>
+
+            <strong>Arma los programas</strong>
+
+            <span class="banner-paso-desc">Define horarios y días al aire</span>
+
+          </button>
+
+          <button type="button" class="banner-paso-btn" data-go-tab="vista-locutores">
+
+            <span class="banner-paso-num">Paso 3 · Presentadores</span>
+
+            <strong>Registra tu equipo</strong>
+
+            <span class="banner-paso-desc">Titulares, suplentes y turnos</span>
+
+          </button>
+
+        </div>
+
+        <div class="banner-actions">
+
+          <button id="btnCargarEjemplo" class="btn-primary">Cargar Datos de Ejemplo</button>
+
+          <button id="btnCargarEjemplo2" class="btn-outline-gris" style="font-size:0.85rem;padding:0.45rem 0.8rem;">Ejemplo 2</button>
+
+          <button id="btnCerrarBanner" class="btn-outline-gris">Empezar vacío</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- =================================================================== -->
+
+    <!-- VISTA 1: RELEVOS (Bitácora, KPIs, Pendientes, Resumen, Gráficas)    -->
+
+    <!-- =================================================================== -->
+
+    <section id="vista-relevos" class="vista activa">
+
+      <div class="barra-acciones no-print">
+
+        <div class="info-rapida">
+
+          <h2>Bitácora de Relevos</h2>
+
+          <p>Anota ausencias, elige quién cubre el turno y mantén control del límite de 3 relevos por semana.</p>
+
+        </div>
+
+        <div class="acciones-relevos-organizadas">
+
+          <!-- Grupo 1: Acciones Principales -->
+
+          <div class="acciones-primarias">
+
+            <button id="btnAbrirModalRelevo" class="btn-primary btn-elevado">+ Anotar Relevo</button>
+
+            <button id="btnAbrirPermuta" class="btn-outline-acento" title="Intercambio directo de turno 1 a 1 entre dos presentadores">⇄ Intercambio 1:1</button>
+
+            <button id="btnAbrirModalDirectora" class="btn-dock" title="Configurar contacto y reportes de la Directora" style="color:#d8b4fe;border-color:rgba(168,85,247,0.4);background:rgba(168,85,247,0.15);font-weight:600;">👑 Directora</button>
+
+            <button id="btnSosCabina" class="btn-sos-cabina" title="Alerta de emergencia en cabina para suplencia inmediata">🚨 Emergencia S.O.S.</button>
+
+          </div>
+
+          <!-- Grupo 2: Reportes y Comunicación -->
+
+          <div class="dock-grupo dock-reportes">
+
+            <button id="btnParteDiario" class="btn-dock btn-dock-verde" title="Copiar resumen completo de los relevos de hoy para WhatsApp">📋 Resumen Hoy</button>
+
+            <button id="btnExportarExcel" class="btn-dock btn-dock-dorado" title="Exportar calendario visual y bitácora detallada a Excel (.xlsx)">📊 Excel</button>
+
+            <button id="btnAbrirReporte" class="btn-dock" title="Generar Acta / Reporte mensual en PDF">📑 Acta PDF</button>
+
+          </div>
+
+          <!-- Grupo 3: Datos de Ejemplo y Limpieza -->
+
+          <div class="dock-grupo dock-datos">
+
+            <button id="btnCargarEjemploRapido" class="btn-dock btn-dock-acento" title="Cargar datos ficticios de prueba">✨ Ejemplo 1</button>
+
+            <button id="btnCargarEjemploRapido2" class="btn-dock btn-dock-verde" title="Cargar segunda base de datos de ejemplo">📋 Ejemplo 2</button>
+
+            <button id="btnBorrarHistorial" class="btn-dock btn-dock-danger" title="Eliminar todo el historial de relevos">🗑 Borrar</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Indicadores principales -->
+
+      <section class="panel-stats no-print">
+
+        <div class="stat-item">
+
+          <span class="stat-label">Relevos Totales</span>
+
+          <span class="stat-numero nums" id="stat-total">0</span>
+
+        </div>
+
+        <div class="stat-item">
+
+          <span class="stat-label">Horas Cubiertas</span>
+
+          <span class="stat-numero nums" id="stat-horas">0h</span>
+
+        </div>
+
+        <div class="stat-item">
+
+          <span class="stat-label">Por Cubrir</span>
+
+          <span class="stat-numero nums" id="stat-pendientes">0</span>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- Salto rápido entre secciones -->
+
+      <nav class="quick-nav-bar no-print" aria-label="Ir directo a sección">
+
+        <span class="quick-nav-label">Ir directo a:</span>
+
+        <button type="button" class="quick-nav-pill" data-scroll-target="panelTurnosPendientes">Por Cubrir</button>
+
+        <button type="button" class="quick-nav-pill" data-scroll-target="panelCalendarioSemanal">Calendario Semanal</button>
+
+        <button type="button" class="quick-nav-pill" data-scroll-target="panelResumenGraficas">Resumen y Gráficas</button>
+
+        <button type="button" class="quick-nav-pill" data-scroll-target="panelHistorialRelevos">Historial</button>
+
+      </nav>
+
+
+
+      <!-- Turnos pendientes de cubrir -->
+
+      <div id="panelTurnosPendientes" class="panel-historial no-print">
+
+        <div class="panel-header">
+
+          <div>
+
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+
+              <h3>Turnos Pendientes</h3>
+
+              <span class="badge-count" id="contadorPendientes">0</span>
+
+            </div>
+
+            <p class="panel-subtitulo">Turnos que aún no tienen suplente asignado; puedes cubrirlos uno a uno o en un clic.</p>
+
+          </div>
+
+          <button id="btnAutoCubrirPendientes" class="btn-auto-cubrir oculto">Auto-cubrir todos</button>
+
+        </div>
+
+        <div id="listaPendientes" class="lista-relevos"></div>
+
+      </div>
+
+
+
+      <!-- Calendario semanal de coberturas (Lun–Dom) -->
+
+      <div id="panelCalendarioSemanal" class="panel-historial no-print">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h3>Calendario Semanal de Coberturas</h3>
+
+            <span id="rangoSemanaTexto" class="mono" style="font-size:0.75rem;color:var(--texto-muted);"></span>
+
+            <p class="panel-subtitulo">Haz clic en cualquier tarjeta para cubrir o editar ese turno.</p>
+
+          </div>
+
+          <div class="dock-grupo">
+
+            <button id="btnSemanaAnterior" type="button" class="btn-dock" aria-label="Semana anterior">↔</button>
+
+            <button id="btnSemanaHoy" type="button" class="btn-dock">Esta semana</button>
+
+            <button id="btnSemanaSiguiente" type="button" class="btn-dock" aria-label="Semana siguiente">→</button>
+
+          </div>
+
+        </div>
+
+        <div id="calendarioSemanalGrid" class="calendario-grid"></div>
+
+      </div>
+
+
+
+      <!-- Resumen del mes (Nivel 2) + Gráficas (Nivel 3) -->
+
+      <div id="panelResumenGraficas" class="panel-historial no-print">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h3>Resumen del Mes y Gráficas</h3>
+
+            <p class="panel-subtitulo">Totales mensuales, ranking de apoyo y horas cubiertas. <span class="badge-nota">Incluye relevos programados anticipadamente.</span></p>
+
+          </div>
+
+          <div class="mes-selector-wrap">
+
+            <label for="filtroMesResumen" class="label-inline">Mes:</label>
+
+            <input type="month" id="filtroMesResumen" class="input-filtro input-mes">
+
+          </div>
+
+        </div>
+
+        <div id="resumenMensualDetalle" class="resumen-mensual-grid"></div>
+
+        <div id="podioMesContenedor" class="podio-mes-wrap"></div>
+
+        <div class="graficas-grid">
+
+          <div class="grafica-card">
+
+            <h4>Relevos por Semana (Mes Seleccionado)</h4>
+
+            <canvas id="graficaSemanal" width="520" height="220"></canvas>
+
+          </div>
+
+          <div class="grafica-card">
+
+            <h4>Presentadores con Más Horas Cubiertas</h4>
+
+            <canvas id="graficaHorasPresentador" width="520" height="220"></canvas>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Historial completo con filtros (del más reciente al más antiguo) -->
+
+      <div id="panelHistorialRelevos" class="panel-historial no-print">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h3>Historial de Relevos</h3>
+
+            <p class="panel-subtitulo">Busca o filtra cualquier relevo pasado o futuro, envía aviso por WhatsApp o descarga el evento.</p>
+
+          </div>
+
+          <span class="badge-count" id="contadorHistorial">0</span>
+
+        </div>
+
+
+
+        <div class="buscar-grupo">
+
+          <div class="filtro-item">
+
+            <label for="buscador">Buscar</label>
+
+            <input type="text" id="buscador" placeholder="Nombre, programa, motivo, obs..." class="input-buscar">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroLocutor">Presentador</label>
+
+            <select id="filtroLocutor" class="select-filtro"><option value="">Todos</option></select>
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroPrograma">Programa</label>
+
+            <select id="filtroPrograma" class="select-filtro"><option value="">Todos</option></select>
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroEstado">Estado</label>
+
+            <select id="filtroEstado" class="select-filtro">
+
+              <option value="">Todos</option>
+
+              <option value="Cubierto">Cubierto</option>
+
+              <option value="Pendiente">Pendiente</option>
+
+              <option value="Sin cubrir">Sin cubrir</option>
+
+            </select>
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroFechaDesde">Desde</label>
+
+            <input type="date" id="filtroFechaDesde" class="input-filtro">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroFechaHasta">Hasta</label>
+
+            <input type="date" id="filtroFechaHasta" class="input-filtro">
+
+          </div>
+
+          <div class="filtro-item btn-filtro-item" style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+
+            <button type="button" id="btnSoloConRelevoHoyHistorial" class="btn-filtro-relevo-rojo" title="Mostrar únicamente personas que ya tienen relevo hoy">
+
+              🔴 Solo con relevo hoy
+
+            </button>
+
+            <button type="button" id="btnLimpiarFiltros" class="btn-outline-gris">Limpiar Filtros</button>
+
+          </div>
+
+        </div>
+
+
+
+        <div id="listaRelevos" class="lista-relevos"></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =================================================================== -->
+
+    <!-- VISTA 2: PROGRAMACIÓN                                               -->
+
+    <!-- =================================================================== -->
+
+    <section id="vista-programacion" class="vista no-print">
+
+      <div class="panel-al-aire" role="region" aria-label="Programas en vivo ahora">
+
+        <div class="panel-header">
+
+          <h3>Monitor de Emisión en Vivo</h3>
+
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+
+            <span id="relojVivo" class="mono"></span>
+
+            <button type="button" id="btnPausarMonitor" class="btn-dock" title="Pausar o reanudar el carrusel en vivo">⏸ Pausar</button>
+
+            <button id="btnModoCabina" class="btn-cabina">Modo Cabina</button>
+
+          </div>
+
+        </div>
+
+        <div id="alAireTrack" class="ruleta-viewport"></div>
+
+      </div>
+
+
+
+      <div class="barra-acciones">
+
+        <div class="info-rapida">
+
+          <h2>Parrilla de Programación</h2>
+
+          <p>Administra programas, horarios fijos y días de emisión sin tocar el código.</p>
+
+        </div>
+
+        <button id="btnAbrirModalPrograma" class="btn-primary">Crear Programa</button>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <h3>Programas Definidos</h3>
+
+          <span class="badge-count" id="contadorProgramas">0</span>
+
+        </div>
+
+        <div id="listaProgramas" class="grid-programas"></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =================================================================== -->
+
+    <!-- VISTA 3: PRESENTADORES (Plantilla, Contador, Equidad)               -->
+
+    <!-- =================================================================== -->
+
+    <section id="vista-locutores" class="vista no-print">
+
+      <div class="barra-acciones">
+
+        <div class="info-rapida">
+
+          <h2>Presentadores</h2>
+
+          <p>Gestiona titulares y suplentes, sus turnos y el control de relevos.</p>
+
+        </div>
+
+        <button id="btnAbrirModalLocutor" class="btn-primary">Crear Presentador</button>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="filtros-barra">
+
+          <div class="filtro-item">
+
+            <label for="filtroNombreLocutor">Buscar por nombre</label>
+
+            <input type="text" id="filtroNombreLocutor" placeholder="Nombre..." class="input-buscar">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroRolLocutor">Rol</label>
+
+            <select id="filtroRolLocutor" class="select-filtro">
+
+              <option value="">Todos los roles</option>
+
+              <option value="Titular">Titular</option>
+
+              <option value="Suplente">Suplente</option>
+
+            </select>
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="filtroProgramaLocutor">Programa</label>
+
+            <select id="filtroProgramaLocutor" class="select-filtro">
+
+              <option value="">Todos</option>
+
+              <option value="sin-turnos">Sin turnos asignados</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+        <div style="margin-top:0.65rem;padding-top:0.65rem;border-top:1px solid var(--borde-fino);display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+
+          <button type="button" id="btnSoloConRelevoHoyLocutores" class="btn-filtro-relevo-rojo">
+
+            🔴 Solo personas que ya tienen relevo hoy <span id="contadorConRelevoHoyLoc">(0)</span>
+
+          </button>
+
+          <button type="button" id="btnContadorSuplentes" class="btn-filtro">
+
+            👥 <span id="contadorSuplentes"><span class="badge-suplentes">0</span> <span class="badge-turnos">0 turnos fijos asignados</span></span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Buscador instantáneo de disponibilidad ("¿Quién está libre?") -->
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <h3>¿Quién está libre? · Buscador de Disponibilidad</h3>
+
+          <button type="button" id="btnDispAhora" class="btn-cabina" title="Ajusta automáticamente el rango horario a partir de la hora actual (+2h)">Usar hora actual <span class="badge-info">(+2h)</span></button>
+
+        </div>
+
+        <div class="filtros-barra">
+
+          <div class="filtro-item">
+
+            <label for="dispFecha">Fecha</label>
+
+            <input type="date" id="dispFecha" class="input-filtro">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="dispInicio">Hora inicio</label>
+
+            <input type="time" id="dispInicio" class="input-filtro">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="dispFin">Hora fin</label>
+
+            <input type="time" id="dispFin" class="input-filtro">
+
+          </div>
+
+        </div>
+
+        <div id="dispResultados" class="disp-grid"></div>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <h3>Plantilla</h3>
+
+          <span class="badge-count" id="contadorLocutores">0</span>
+
+        </div>
+
+        <div id="listaLocutores" class="grid-locutores"></div>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h3>Contador de Relevos por Presentador</h3>
+
+            <p class="panel-subtitulo">Comparación de turnos cubiertos (Cubrió) vs. veces que necesitó relevo.</p>
+
+          </div>
+
+          <span class="badge-count" id="contadorContador">0</span>
+
+        </div>
+
+        <div id="panelContador" class="grid-contador"></div>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h3>Saldo de Equidad (Cubrió − Le Cubrieron)</h3>
+
+            <p class="panel-subtitulo">Positivo (+) = apoyó más veces de las que faltó.</p>
+
+          </div>
+
+          <span class="badge-count" id="contadorSaldo">0</span>
+
+        </div>
+
+        <div id="listaSaldoEquidad" class="grid-saldo"></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =================================================================== -->
+
+    <!-- VISTA 4: CANALES                                                    -->
+
+    <!-- =================================================================== -->
+
+    <section id="vista-canales" class="vista no-print">
+
+      <div class="barra-acciones">
+
+        <div class="info-rapida">
+
+          <h2>Canales de Onda Viva</h2>
+
+          <p>Frecuencias y señales disponibles.</p>
+
+        </div>
+
+        <button id="btnAbrirModalCanal" class="btn-primary">Crear Canal</button>
+
+      </div>
+
+
+
+      <div class="panel-historial">
+
+        <div class="panel-header">
+
+          <h3>Canales Disponibles</h3>
+
+          <span class="badge-count" id="contadorCanales">0</span>
+
+        </div>
+
+        <div id="listaCanales" class="grid-canales"></div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+
+  <!-- Área exclusiva de impresión para Reporte Mensual PDF -->
+
+  <section id="areaImpresion" class="area-impresion"></section>
+
+
+
+  <!-- MODAL: CANAL -->
+
+  <div id="modalCanal" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 440px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloModalCanal">Crear Canal</h2>
+
+        <button id="btnCerrarModalCanal" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioCanal" class="modal-body" novalidate>
+
+        <input type="hidden" id="canalId">
+
+        <div id="errorFormCanal" class="error-inline oculto"></div>
+
+        <div class="campo">
+
+          <label for="nombreCanal">Nombre del canal *</label>
+
+          <input type="text" id="nombreCanal" placeholder="Ej: Señal Juvenil" required>
+
+        </div>
+
+        <div class="campo">
+
+          <label for="frecuenciaCanal">Frecuencia</label>
+
+          <input type="text" id="frecuenciaCanal" placeholder="Ej: 104.5 FM">
+
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Guardar Canal</button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: PROGRAMA -->
+
+  <div id="modalPrograma" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 500px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloModalPrograma">Crear Programa</h2>
+
+        <button id="btnCerrarModalPrograma" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioPrograma" class="modal-body" novalidate>
+
+        <input type="hidden" id="programaId">
+
+        <div id="errorFormPrograma" class="error-inline oculto"></div>
+
+        <div id="avisoSinCanalesProg" class="aviso-sin-canales-prog oculto">
+
+          <span>Primero debes crear al menos un canal para poder asociar programas.</span>
+
+          <button type="button" id="btnIrACrearCanalDesdeProg" class="btn-outline-dorado" style="white-space:nowrap;">Ir a Canales →</button>
+
+        </div>
+
+        <div class="campo">
+
+          <label for="nombrePrograma">Nombre del programa *</label>
+
+          <input type="text" id="nombrePrograma" placeholder="Ej: Despierta Onda" required>
+
+        </div>
+
+        <div class="campo">
+
+          <label for="selectCanalPrograma">Canal *</label>
+
+          <select id="selectCanalPrograma" required></select>
+
+        </div>
+
+        <div class="fila-doble">
+
+          <div class="campo">
+
+            <label for="inicioHora">Hora de inicio *</label>
+
+            <input type="time" id="inicioHora" required>
+
+          </div>
+
+          <div class="campo">
+
+            <label for="finHora">Hora de fin *</label>
+
+            <input type="time" id="finHora" required>
+
+          </div>
+
+        </div>
+
+        <div class="campo">
+
+          <label>Días de transmisión *</label>
+
+          <div id="diasPrograma" class="dias-grupo"></div>
+
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Guardar Programa</button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: PRESENTADOR -->
+
+  <div id="modalLocutor" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 440px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloModalLocutor">Crear Presentador</h2>
+
+        <button id="btnCerrarModalLocutor" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioLocutor" class="modal-body" novalidate>
+
+        <input type="hidden" id="locutorId">
+
+        <div id="errorFormLocutor" class="error-inline oculto"></div>
+
+        <div class="campo">
+
+          <label for="nombreLocutor">Nombre completo *</label>
+
+          <input type="text" id="nombreLocutor" placeholder="Ej: Laura Gómez" required>
+
+        </div>
+
+        <div class="campo">
+
+          <label for="telefonoLocutor">Teléfono / WhatsApp</label>
+
+          <input type="tel" id="telefonoLocutor" placeholder="Ej: +573001234567">
+
+        </div>
+
+        <div class="campo">
+
+          <label for="correoLocutor">Correo electrónico</label>
+
+          <input type="email" id="correoLocutor" placeholder="ejemplo@correo.com">
+
+        </div>
+
+        <div class="campo">
+
+          <label>Rol automático</label>
+
+          <div id="infoRolLocutorAuto" class="campo-readonly" style="font-size:0.78rem;line-height:1.45;font-weight:500;">
+
+            <strong style="color:var(--advertencia);">Suplente</strong> — Todos los presentadores se crean como Suplente hasta que se les asigne un horario o programa.
+
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Guardar Presentador</button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: PERFIL DE PRESENTADOR -->
+
+  <div id="modalPerfil" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 560px;">
+
+      <div class="modal-header">
+
+        <h2 id="perfilNombre">Presentador</h2>
+
+        <button id="btnCerrarModalPerfil" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="perfil-rol">
+
+          <span id="perfilRol" class="rol-titular">Titular</span>
+
+          <div class="acciones-secundarias">
+
+            <button id="btnEditarDesdePerfil" class="btn-outline-dorado">Editar Datos</button>
+
+            <button id="btnEliminarLocutorPerfil" class="btn-danger-outline">Eliminar</button>
+
+          </div>
+
+        </div>
+
+        <h3 class="subtitulo-seccion">Turnos asignados</h3>
+
+        <div id="perfilAgenda" class="perfil-agenda"></div>
+
+        <button id="btnAnadirTurno" class="btn-primary btn-full">Asignar Programa / Turno</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: AÑADIR TURNO -->
+
+  <div id="modalAnadirTurno" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 480px;">
+
+      <div class="modal-header">
+
+        <h2>Asignar Turno</h2>
+
+        <button id="btnCerrarModalAnadirTurno" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioAnadirTurno" class="modal-body" novalidate>
+
+        <input type="hidden" id="anadirLocutorId">
+
+        <div id="errorFormTurno" class="error-inline oculto"></div>
+
+        <div class="campo">
+
+          <label for="selectProgramaTurno">Programa *</label>
+
+          <select id="selectProgramaTurno" required></select>
+
+        </div>
+
+        <div id="contenedorHorasTurno" class="oculto">
+
+          <p class="campo-nota">Horario oficial del programa: <span id="horarioOriginalProg" class="mono"></span></p>
+
+          <p class="campo-nota" style="margin-top:-0.4rem;">Días oficiales: <span id="diasOriginalProg"></span></p>
+
+          <div class="fila-doble">
+
+            <div class="campo">
+
+              <label for="turnoInicioHora">Entrada *</label>
+
+              <input type="time" id="turnoInicioHora" required>
+
+            </div>
+
+            <div class="campo">
+
+              <label for="turnoFinHora">Salida *</label>
+
+              <input type="time" id="turnoFinHora" required>
+
+            </div>
+
+          </div>
+
+          <div class="campo">
+
+            <label>Días asignados *</label>
+
+            <div id="diasTurno" class="dias-grupo"></div>
+
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Guardar Turno</button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: ASIGNAR TITULAR DESDE PROGRAMACIÓN -->
+
+  <div id="modalAsignarTitularProg" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 460px;">
+
+      <div class="modal-header">
+
+        <h2>Asignar Titular al Programa</h2>
+
+        <button id="btnCerrarModalAsignarTitularProg" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div id="infoProgAsignarTitular" class="caja-info"></div>
+
+        <div id="listaCandidatosTitularProg" class="sugerencia-lista" style="margin-bottom:0.85rem;"></div>
+
+        <div class="fila-doble">
+
+          <button type="button" id="btnCancelarAsignarTitularProg" class="btn-outline-gris">Cerrar</button>
+
+          <button type="button" id="btnIrPresentadoresDesdeProg" class="btn-primary">Ir a Presentadores →</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: REGISTRAR / EDITAR AUSENCIA / RELEVO -->
+
+  <div id="modalRelevo" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 580px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloModalRelevo">Anotar Ausencia / Relevo</h2>
+
+        <button id="btnCerrarModalRelevo" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioRelevo" class="modal-body" novalidate>
+
+        <input type="hidden" id="relevoEditId">
+
+
+
+        <!-- Guía Visual Sencilla -->
+
+        <div class="guia-asistente-simple">
+
+          <span>✓</span>
+
+          <p>Elige la <strong>fecha</strong> (o varios días), selecciona <strong>quién falta</strong> y su <strong>horario</strong>: el canal y la hora oficial aparecen solos. Luego cubres el turno desde <strong>Turnos Pendientes</strong>.</p>
+
+        </div>
+
+
+
+        <div id="avisoEdicionCubierto" class="panel-smart panel-smart-emerald oculto" style="font-size:0.78rem;">
+
+          Suplente asignado actualmente: <strong id="avisoEdicionCubiertoNombre"></strong> (para cambiarlo usa <strong>Sin cubrir</strong> / <strong>Cubrir</strong> en la tarjeta).
+
+        </div>
+
+
+
+        <!-- PASO 1: Fecha y Repetir varios días (al principio) -->
+
+        <div class="paso-card">
+
+          <div class="paso-card-header">
+
+            <span class="paso-tag">1️⃣ Paso 1: Fecha y duración</span>
+
+            <span id="diaRelevoTexto" class="paso-badge-dia">—</span>
+
+          </div>
+
+          <div class="fila-doble" style="align-items:center;">
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <input type="date" id="fechaRelevo" required>
+
+            </div>
+
+            <div class="botones-fecha-rapida">
+
+              <button type="button" class="btn-fecha-rapida" id="btnFechaHoy">📅 Hoy</button>
+
+              <button type="button" class="btn-fecha-rapida" id="btnFechaManana">☀️ Mañana</button>
+
+              <button type="button" class="btn-fecha-rapida" id="btnFechaPasado">🗓️ Pasado</button>
+
+            </div>
+
+          </div>
+
+
+
+          <div id="boxMultiDiaRelevo" class="multi-dia-box" style="margin-top:0.75rem;margin-bottom:0;">
+
+            <label class="check-inline">
+
+              <input type="checkbox" id="checkMultiDiaRelevo">
+
+              <span>Repetir varios días (ausencia prolongada o incapacidad)</span>
+
+            </label>
+
+            <div id="wrapMultiDiaRelevo" class="fila-doble oculto" style="margin-top:0.65rem;align-items:end;">
+
+              <div class="campo" style="margin-bottom:0;">
+
+                <label for="fechaFinRelevo">Hasta qué fecha *</label>
+
+                <input type="date" id="fechaFinRelevo">
+
+              </div>
+
+              <p id="previewMultiDia" style="font-size:0.76rem;color:var(--acento);margin:0;"></p>
+
+            </div>
+
+          </div>
+
+
+
+          <div id="avisoFechaAnterior" class="aviso-advertencia oculto" style="margin-top:0.55rem;margin-bottom:0;">
+
+            <strong>Advertencia:</strong> Este relevo fue anterior; solo se va a guardar como registro histórico.
+
+          </div>
+
+        </div>
+
+
+
+        <!-- PASO 2: ¿Quién falta y de qué hora a qué hora? -->
+
+        <div class="paso-card">
+
+          <div class="paso-card-header">
+
+            <span class="paso-tag">2️⃣ Paso 2: ¿Quién falta y de qué hora a qué hora?</span>
+
+            <label class="check-inline-peq">
+
+              <input type="checkbox" id="checkOcultarRelevados" checked>
+
+              <span>Ocultar ya relevados</span>
+
+            </label>
+
+          </div>
+
+
+
+          <div class="campo">
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+
+              <label for="titular" style="margin-bottom:0;">Presentador que falta *</label>
+
+              <div class="filtro-pills-relevo" id="grupoFiltroTitularModo">
+
+                <button type="button" class="pill-filtro activo" data-modo="todos">Todos</button>
+
+                <button type="button" class="pill-filtro pill-rojo" data-modo="con_relevo">🔴 Solo con relevo ese día <span id="badgeCountConRelevoTit">(0)</span></button>
+
+                <button type="button" class="pill-filtro pill-verde" data-modo="sin_relevo">🟢 Sin relevo</button>
+
+              </div>
+
+            </div>
+
+            <div id="alertaTitularConRelevo" class="alerta-relevo-rojo oculto"></div>
+
+            <input type="text" id="titular" list="lista-titulares" placeholder="Quien falta..." required>
+
+            <select id="selectTitularRapido" class="select-rapido-movil" aria-label="Elegir titular de la plantilla">
+
+              <option value="">Elegir de la plantilla con turnos...</option>
+
+            </select>
+
+          </div>
+
+
+
+          <div id="wrapHorasAusenciaRelevo" class="fila-doble">
+
+            <div class="campo">
+
+              <label for="relevoInicio">¿Desde qué hora? *</label>
+
+              <input type="time" id="relevoInicio" required>
+
+            </div>
+
+            <div class="campo">
+
+              <label for="relevoFin">¿Hasta qué hora? *</label>
+
+              <input type="time" id="relevoFin" required>
+
+            </div>
+
+          </div>
+
+
+
+          <div id="avisoTitularSinTurnos" class="aviso-sin-turnos oculto"></div>
+
+
+
+          <!-- Resultado automático inmediato: Canal, Programa y Horario oficial -->
+
+          <div id="resumenTurnoAuto" class="resumen-turno-auto oculto" style="flex-direction:column;align-items:stretch;">
+
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.65rem;flex-wrap:wrap;">
+
+              <div style="min-width:0;">
+
+                <span class="resumen-auto-tag">📡 Canal y horario detectados automáticamente</span>
+
+                <p id="resumenTurnoAutoTitulo" class="resumen-auto-titulo"></p>
+
+                <p id="resumenTurnoAutoHora" class="resumen-auto-hora mono"></p>
+
+              </div>
+
+              <button type="button" id="btnCambiarHorarioRelevo" class="btn-outline-gris" style="font-size:0.75rem;padding:0.38rem 0.7rem;white-space:nowrap;">
+
+                Cambiar canal / programa
+
+              </button>
+
+            </div>
+
+            <div id="chipsTurnosTitularHoy" class="oculto" style="border-top:1px solid rgba(56,189,248,0.22);padding-top:0.5rem;"></div>
+
+          </div>
+
+
+
+          <div id="camposCanalProgramaManual" class="fila-doble" style="margin-top:0.65rem;">
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <label for="canalRelevo">Canal</label>
+
+              <select id="canalRelevo">
+
+                <option value="">Todos los canales...</option>
+
+              </select>
+
+            </div>
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <label for="programaRelevo" style="display:flex;justify-content:space-between;align-items:center;">
+
+                <span>Programa *</span>
+
+                <span id="badgeProgramasOcultos" class="badge-filtro-libres oculto">Solo libres</span>
+
+              </label>
+
+              <select id="programaRelevo" required></select>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <div id="avisoIncompatibilidadRelevo" class="panel-smart panel-smart-amber oculto"></div>
+
+
+
+        <!-- Complementos directos: Motivo, Audio, Checklist y Observaciones -->
+
+        <div id="panelComplementosRelevo">
+
+          <!-- PASO 3: Motivo de la ausencia -->
+
+          <div id="pasoMotivoCard" class="paso-card">
+
+            <div class="paso-card-header">
+
+              <span class="paso-tag">3️⃣ Paso 3: Motivo de la ausencia</span>
+
+            </div>
+
+            <div class="motivos-rapidos-grid motivos-rapidos-5">
+
+              <button type="button" class="btn-motivo-rapido" data-motivo="Enfermedad">🤒 Enfermedad</button>
+
+              <button type="button" class="btn-motivo-rapido" data-motivo="Cita médica">🩺 Cita médica</button>
+
+              <button type="button" class="btn-motivo-rapido" data-motivo="Permiso">📝 Permiso</button>
+
+              <button type="button" class="btn-motivo-rapido" data-motivo="Calamidad">🚨 Calamidad</button>
+
+              <button type="button" class="btn-motivo-rapido" data-motivo="Otro">✏️ Otro</button>
+
+            </div>
+
+            <select id="motivoTipo" class="oculto" required>
+
+              <option value="Enfermedad">Enfermedad</option>
+
+              <option value="Cita médica">Cita médica</option>
+
+              <option value="Permiso">Permiso</option>
+
+              <option value="Calamidad">Calamidad</option>
+
+              <option value="Otro">Otro</option>
+
+            </select>
+
+            <div class="campo oculto" id="campoMotivoOtro" style="margin-top:0.5rem;margin-bottom:0;">
+
+              <label for="motivoOtro">Especifica el motivo *</label>
+
+              <input type="text" id="motivoOtro" placeholder="Describe el motivo...">
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Audio-Bitácora (visible directamente) -->
+
+          <div class="paso-card">
+
+            <div class="campo campo-audio-voz" style="margin-bottom:0;">
+
+              <label>🎙️ Audio-Bitácora / Nota de Voz de Turno <span class="opcional">(Opcional)</span></label>
+
+              <p class="campo-nota">Graba instrucciones habladas para quien recibe cabina.</p>
+
+              <div class="audio-voz-acciones">
+
+                <button type="button" id="btnGrabarVoz" class="btn-outline-gris btn-grabar-voz">🔴 Grabar Nota de Voz</button>
+
+                <button type="button" id="btnDetenerVoz" class="btn-danger-solid oculto">⏹️ Detener (<span id="grabandoVozTimer">0s</span>)</button>
+
+                <button type="button" id="btnDescartarVoz" class="btn-ghost btn-ghost-danger oculto" title="Descartar nota">🗑️ Descartar</button>
+
+              </div>
+
+              <div id="previewAudioVoz" class="preview-audio-wrap oculto"></div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Checklist de entrega de cabina (visible directamente) -->
+
+          <div class="paso-card">
+
+            <div id="boxChecklistRelevo" class="checklist-box" style="margin:0;padding:0;border:none;background:transparent;">
+
+              <div class="checklist-head">
+
+                <label style="margin:0;">✅ Checklist de entrega de cabina <span class="opcional">(Opcional)</span></label>
+
+                <button type="button" id="btnChecklistTodo" class="btn-checklist-todo">Marcar todo</button>
+
+                <span class="checklist-contador" style="margin-left:1rem; font-size:0.75rem; color:var(--texto-muted);">0/4 listos</span>
+
+              </div>
+
+              <div class="checklist-grid">
+
+                <label class="checklist-item-chk"><input type="checkbox" id="chkMicrofonos"> <span>Micrófonos y audífonos listos</span></label>
+
+                <label class="checklist-item-chk"><input type="checkbox" id="chkConsola"> <span>Consola y niveles revisados</span></label>
+
+                <label class="checklist-item-chk"><input type="checkbox" id="chkPautas"> <span>Pautas / guion entregados</span></label>
+
+                <label class="checklist-item-chk"><input type="checkbox" id="chkMusica"> <span>Lista musical / cortinas cargadas</span></label>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- Observaciones (visible directamente) -->
+
+          <div class="paso-card">
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <label for="observacionesRelevo">Observaciones</label>
+
+              <textarea id="observacionesRelevo" rows="2" placeholder="Ej: Avisó a las 6:30 a. m."></textarea>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <div id="errorFormRelevo" class="error-inline oculto"></div>
+
+        <div id="wrapBtnGuardarRelevo">
+
+          <button type="submit" id="btnGuardarRelevoSubmit" class="btn-primary btn-full btn-guardar-grande">
+
+            <span>✅</span>
+
+            <span id="textoBtnGuardarRelevo">Registrar Ausencia</span>
+
+          </button>
+
+          <p style="text-align:center;font-size:0.75rem;color:var(--texto-muted);margin-top:0.4rem;">
+
+            Quedará en Turnos Pendientes para que luego asignes quién cubre.
+
+          </p>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: CUBRIR RELEVO CON SUGERENCIAS -->
+
+  <div id="modalCubrirRelevo" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 540px;">
+
+      <div class="modal-header">
+
+        <h2>Cubrir Relevo</h2>
+
+        <button id="btnCerrarModalCubrir" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div id="datosRelevo" class="caja-info"></div>
+
+        <h3 class="subtitulo-seccion">Sugerencias disponibles (máx. 3 relevos/sem y sin choques)</h3>
+
+        <div id="sugerenciasCubrir" class="sugerencia-lista"></div>
+
+        <div class="sugerencia-manual">
+
+          <div style="background:rgba(9,14,26,0.7);border:1px solid #1e293b;border-radius:0.75rem;padding:0.75rem;margin-bottom:0.75rem;display:flex;flex-direction:column;gap:0.4rem;">
+
+            <strong style="font-size:0.78rem;color:#e2e8f0;">Notificaciones automáticas al asignar:</strong>
+
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#cbd5e1;cursor:pointer;">
+
+              <input type="checkbox" id="chkAutoNotifSuplente" checked>
+
+              Enviar aviso automático al suplente por WhatsApp
+
+            </label>
+
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#cbd5e1;cursor:pointer;">
+
+              <input type="checkbox" id="chkAutoNotifDirectora" checked>
+
+              Notificar automáticamente a la Directora
+
+            </label>
+
+          </div>
+
+          <label for="inputCubrirManual">O elige otro presentador de la plantilla</label>
+
+          <input type="text" id="inputCubrirManual" list="lista-locutores" placeholder="Nombre del presentador...">
+
+          <select id="selectCubrirManualRapido" class="select-rapido-movil" aria-label="Elegir presentador de la plantilla">
+
+            <option value="">Elegir de la plantilla...</option>
+
+          </select>
+
+          <div id="errorCubrir" class="error-inline oculto"></div>
+
+          <div class="fila-doble" style="margin-top: 0.75rem;">
+
+            <button type="button" id="btnCancelarCubrir" class="btn-outline-gris">Cancelar</button>
+
+            <button type="button" id="btnConfirmarCubrir" class="btn-primary">Confirmar Relevo</button>
+
+          </div>
+
+          <div class="fila-doble" style="margin-top: 0.55rem;">
+
+            <button type="button" id="btnEditarDesdeCubrir" class="btn-outline-acento">✏️ Editar fecha, hora o motivo</button>
+
+            <button type="button" id="btnVolverSinCubrirModal" class="btn-danger-outline">
+
+              Dejar sin cubrir
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: PERMUTA 1:1 (INTERCAMBIO DE TURNOS) -->
+
+  <div id="modalPermuta" class="modal-overlay oculto no-print" role="dialog" aria-modal="true" aria-label="Intercambio de turnos 1 a 1">
+
+    <div class="modal-contenido" style="max-width: 660px;">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2 style="margin:0;">⇄ Permuta 1:1 · Intercambio de Turnos</h2>
+
+          <p class="campo-nota" style="margin:0.15rem 0 0 0;">Intercambia turnos entre dos presentadores creando ambos relevos cubiertos sin choques.</p>
+
+        </div>
+
+        <button id="btnCerrarModalPermuta" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <form id="formularioPermuta" class="modal-body" novalidate>
+
+        <div id="errorFormPermuta" class="error-inline oculto"></div>
+
+
+
+        <div class="permuta-grid">
+
+          <div class="permuta-card">
+
+            <h4>Presentador A (entrega su turno)</h4>
+
+            <div class="campo">
+
+              <label for="permutaLocutorA">Presentador A *</label>
+
+              <select id="permutaLocutorA" required></select>
+
+            </div>
+
+            <div class="campo">
+
+              <label for="permutaFechaA">Fecha turno A *</label>
+
+              <input type="date" id="permutaFechaA" required>
+
+            </div>
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <label for="permutaProgramaA">Programa A *</label>
+
+              <select id="permutaProgramaA" required></select>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="permuta-card">
+
+            <h4>Presentador B (intercambia con A)</h4>
+
+            <div class="campo">
+
+              <label for="permutaLocutorB">Presentador B *</label>
+
+              <select id="permutaLocutorB" required></select>
+
+            </div>
+
+            <div class="campo">
+
+              <label for="permutaFechaB">Fecha turno B *</label>
+
+              <input type="date" id="permutaFechaB" required>
+
+            </div>
+
+            <div class="campo" style="margin-bottom:0;">
+
+              <label for="permutaProgramaB">Programa B *</label>
+
+              <select id="permutaProgramaB" required></select>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <div id="permutaEstadoBox" class="permuta-estado-box oculto"></div>
+
+
+
+        <div class="fila-doble" style="margin-top:0.5rem;">
+
+          <button type="button" id="btnCancelarPermuta" class="btn-outline-gris">Cancelar</button>
+
+          <button type="submit" id="btnConfirmarPermuta" class="btn-primary">Confirmar Permuta 1:1</button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: REPORTE / ACTA MENSUAL PDF -->
+
+  <div id="modalReporte" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 880px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloReporteMes">Acta Mensual de Relevos</h2>
+
+        <button id="btnCerrarModalReporte" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div class="acta-controles">
+
+          <div class="filtro-item">
+
+            <label for="reporteMes">Mes del acta</label>
+
+            <input type="month" id="reporteMes" class="input-filtro">
+
+          </div>
+
+          <div class="filtro-item">
+
+            <label for="reporteCanal">Filtrar por canal</label>
+
+            <select id="reporteCanal" class="select-filtro">
+
+              <option value="">Todos los canales</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+        <div id="contenidoReporteModal"></div>
+
+        <div class="fila-doble" style="margin-top: 1.25rem;">
+
+          <button type="button" id="btnCerrarReporteSec" class="btn-outline-gris">Cerrar</button>
+
+          <button type="button" id="btnImprimirPDF" class="btn-primary">Imprimir / Guardar Acta PDF</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODO CABINA PANTALLA COMPLETA -->
+
+  <div id="modalCabina" class="cabina-overlay oculto no-print" role="dialog" aria-modal="true" aria-label="Modo Cabina Onda Viva">
+
+    <div class="cabina-topbar">
+
+      <div style="display:flex;align-items:center;gap:0.85rem;">
+
+        <div class="cabina-eq-box" aria-hidden="true">
+
+          <span class="eq-bars"><span></span><span></span><span></span><span></span></span>
+
+        </div>
+
+        <div>
+
+          <h2>ONDA VIVA · MODO CABINA</h2>
+
+          <p id="cabinaFecha" class="cabina-sub"></p>
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+
+        <button type="button" id="btnCabinaSenalHoraria" class="btn-ghost" title="Emitir señal horaria oficial (5 pips cortos + 1 largo)">⏱️ Señal Horaria</button>
+
+        <button type="button" id="btnCabinaMicClick" class="btn-ghost" title="Efecto de chasquido de micrófono de estudio">🎙️ Mic Click</button>
+
+        <button type="button" id="btnCabinaSos" class="btn-danger-outline" title="Alerta S.O.S. Cabina">🚨 S.O.S.</button>
+
+        <span id="cabinaReloj" class="mono cabina-reloj">00:00:00</span>
+
+        <button type="button" id="btnSalirCabina" class="btn-outline-gris">Salir de Cabina</button>
+
+      </div>
+
+    </div>
+
+    <div class="cabina-cuerpo">
+
+      <h3 class="subtitulo-seccion">Señales al Aire</h3>
+
+      <div id="cabinaCanales" class="grid-canales" style="padding:0 0 1.5rem 0;"></div>
+
+      <h3 class="subtitulo-seccion">Relevos de Hoy</h3>
+
+      <div id="cabinaRelevosHoy" class="grid-canales" style="padding:0;"></div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: CONFIRMACIÓN (reemplaza confirm nativo) -->
+
+  <div id="modalConfirmar" class="modal-overlay oculto no-print">
+
+    <div class="modal-contenido" style="max-width: 420px;">
+
+      <div class="modal-header">
+
+        <h2 id="tituloConfirmar">Confirmar acción</h2>
+
+        <button id="btnCerrarConfirmar" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <p id="mensajeConfirmar" style="margin-bottom: 1.25rem;"></p>
+
+        <div class="fila-doble">
+
+          <button type="button" id="btnCancelarConfirmar" class="btn-outline-gris">Cancelar</button>
+
+          <button type="button" id="btnAceptarConfirmar" class="btn-danger-solid">Confirmar</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: S.O.S. CABINA CON RULETA ANIMADA -->
+
+  <div id="modalSos" class="modal-overlay oculto no-print" role="dialog" aria-modal="true" aria-label="Alerta de emergencia S.O.S. Cabina">
+
+    <div class="modal-contenido" style="max-width: 580px;">
+
+      <div class="modal-header header-sos">
+
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+
+          <span class="icono-alerta-sos" aria-hidden="true">🚨</span>
+
+          <div>
+
+            <h2 style="color:var(--peligro-borde);margin:0;">S.O.S. Cabina · Cobertura Urgente</h2>
+
+            <p class="campo-nota" style="margin:0;color:var(--texto-muted);">Alerta de emergencia para asignar suplente libre de inmediato</p>
+
+          </div>
+
+        </div>
+
+        <button id="btnCerrarModalSos" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <div id="sosBannerTurno" class="sos-turno-banner"></div>
+
+        <div id="sosAutoBox" class="sos-auto-box oculto"></div>
+
+
+
+        <div class="ruleta-sos-box">
+
+          <div class="ruleta-sos-marco">
+
+            <span class="ruleta-sos-flecha">←</span>
+
+            <div id="ruletaSuplenteTexto" class="ruleta-suplente-display">Presiona Girar Ruleta</div>
+
+          </div>
+
+          <div class="ruleta-sos-botones">
+
+            <button type="button" id="btnGirarRuletaSos" class="btn-primary" style="background:#e11d48;border-color:#f43f5e;">
+
+              🎰 Girar Ruleta de Suplentes
+
+            </button>
+
+            <button type="button" id="btnAsignarRuletaSos" class="btn-primary oculto">
+
+              ✓ Asignar a este Suplente
+
+            </button>
+
+            <button type="button" id="btnWhatsappRuletaSos" class="btn-whatsapp oculto">
+
+              📲 Llamar por WhatsApp
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <h3 class="subtitulo-seccion" style="margin-top:1.25rem;">Suplentes disponibles en este horario</h3>
+
+        <div id="listaSuplentesSos" class="sugerencia-lista"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: CONFIGURAR DIRECTORA -->
+
+  <div id="modalDirectora" class="modal-overlay oculto no-print" role="dialog" aria-modal="true" aria-label="Configurar Directora">
+
+    <div class="modal-contenido" style="max-width: 480px;">
+
+      <div class="modal-header">
+
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+
+          <span style="font-size:1.25rem;">👑</span>
+
+          <h2 style="margin:0;">Contacto y Reportes a la Directora</h2>
+
+        </div>
+
+        <button id="btnCerrarModalDirectora" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+
+      </div>
+
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:1rem;">
+
+        <p class="panel-subtitulo" style="margin:0;">Configura los datos oficiales para notificaciones automáticas y reportes ejecutivos.</p>
+
+
+
+        <div class="campo" style="margin-bottom:0;">
+
+          <label for="dirNombreInput">Nombre de la Directora / Gerencia <span style="color:#c084fc;">*</span></label>
+
+          <input type="text" id="dirNombreInput" placeholder="Ej: Directora María Fernanda" oninput="this.dataset.touched='true'; validarInputsDirectora();">
+
+          <span id="errorDirNombre" style="display:none;font-size:0.75rem;color:#f87171;margin-top:0.25rem;">⚠️ El nombre es obligatorio.</span>
+
+        </div>
+
+
+
+        <div class="campo" style="margin-bottom:0;">
+
+          <label for="dirTelefonoInput">Teléfono / WhatsApp <span style="color:#c084fc;">*</span></label>
+
+          <input type="tel" id="dirTelefonoInput" placeholder="Ej: +57 300 123 4567" oninput="this.dataset.touched='true'; validarInputsDirectora();">
+
+          <span id="errorDirTelefono" style="display:none;font-size:0.75rem;color:#f87171;margin-top:0.25rem;">⚠️ Formato inválido: debe tener entre 7 y 15 dígitos.</span>
+
+        </div>
+
+
+
+        <div class="campo" style="margin-bottom:0;">
+
+          <label for="dirCorreoInput">Correo electrónico <span style="color:#c084fc;">*</span></label>
+
+          <input type="email" id="dirCorreoInput" placeholder="direccion@ondaviva.fm" oninput="this.dataset.touched='true'; validarInputsDirectora();">
+
+          <span id="errorDirCorreo" style="display:none;font-size:0.75rem;color:#f87171;margin-top:0.25rem;">⚠️ Formato de correo inválido (ej: nombre@dominio.com).</span>
+
+        </div>
+
+
+
+        <!-- Acciones rápidas y canales de envío -->
+
+        <div style="background:rgba(9,14,26,0.7);border:1px solid #1e293b;border-radius:0.75rem;padding:0.75rem;display:flex;flex-direction:column;gap:0.6rem;">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+
+            <strong style="font-size:0.8rem;color:#e2e8f0;">Enviar reporte de relevos</strong>
+
+            <span id="badgeEstadoDirectora" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);font-size:0.68rem;padding:0.1rem 0.45rem;border-radius:999px;">✓ Guardado</span>
+
+          </div>
+
+
+
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#e2e8f0;cursor:pointer;">
+
+              <input type="checkbox" id="chkDirectoraWsp" checked onchange="actualizarEstadoBotonEnviar()">
+
+              WhatsApp
+
+            </label>
+
+            <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#e2e8f0;cursor:pointer;">
+
+              <input type="checkbox" id="chkDirectoraCorreo" checked onchange="actualizarEstadoBotonEnviar()">
+
+              Correo Electrónico
+
+            </label>
+
+          </div>
+
+
+
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;padding-top:0.25rem;">
+
+            <button type="button" id="btnEnviarSeleccionadosDirectora" class="btn-dock" onclick="enviarSeleccionadosDirectora()" style="background:rgba(168,85,247,0.25);border-color:rgba(168,85,247,0.4);color:#e9d5ff;">
+
+              📤 Enviar a seleccionados
+
+            </button>
+
+            <button type="button" id="btnWspDirectora" class="btn-whatsapp" onclick="enviarWhatsappDirectora()" style="font-size:0.75rem;">
+
+              WhatsApp
+
+            </button>
+
+            <button type="button" id="btnMailDirectora" class="btn-outline-acento" onclick="enviarCorreoDirectora()" style="border-color:rgba(56,189,248,0.4);color:#38bdf8;font-size:0.75rem;">
+
+              Correo
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <div style="padding-top:0.5rem;display:flex;flex-direction:column;gap:0.4rem;">
+
+          <button type="button" id="btnGuardarDirectora" class="btn-primary" onclick="guardarConfigDirectora()" style="width:100%;background:#9333ea;border-color:#a855f7;">
+
+            Guardar Contacto Directora
+
+          </button>
+
+          <p id="msgGuardarDirectoraAviso" style="display:none;font-size:0.72rem;color:#fbbf24;text-align:center;margin:0;">
+
+            ⚠️ Diligencia nombre, teléfono válido (7 a 15 dígitos) y correo válido para guardar.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- MODAL: DIPLOMA / CERTIFICADO OFICIAL ONDA VIVA -->
+  <div id="modalDiploma" class="modal-overlay oculto" role="dialog" aria-modal="true" aria-label="Diploma Oficial de Onda Viva">
+    <div class="modal-contenido modal-diploma-ancho" style="max-width: 780px;">
+      <div class="modal-header no-print">
+        <h2 style="color:var(--dorado);margin:0;">Diploma de Reconocimiento al MÃ©rito Radial</h2>
+        <button id="btnCerrarDiploma" class="btn-cerrar-x" aria-label="Cerrar">Ã—</button>
+      </div>
+      <div 
+        <button id="btnCerrarDiploma" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+      class="modal-body" style="padding:1rem;">
+        <div id="diplomaCertificado" class="diploma-marco">
+          <!-- Generado dinÃ¡micamente -->
+        </div>
+        <div class="fila-doble no-print" style="margin-top:1.25rem;">
+          <button type="button" id="btnCerrarDiplomaSec" class="btn-outline-gris">Cerrar</button>
+          <button type="button" id="btnImprimirDiploma" class="btn-primary" style="background:var(--dorado);color:#101827;font-weight:700;">
+            ðŸ–¨ï¸ Imprimir / Guardar Diploma PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra inferior fija en mÃ³vil -->
+  <nav id="navMovilInferior" class="nav-movil-inferior no-print" aria-label="NavegaciÃ³n mÃ³vil">
+    <button type="button" class="nav-movil-btn activo" data-target="vista-relevos">
+      <span class="nav-movil-icono-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        <span id="badgePendientesMovil" class="nav-movil-badge oculto">0</span>
+      </span>
+      <span>Relevos</span>
+    </button>
+    <button type="button" class="nav-movil-btn" data-target="vista-programacion">
+      <span class="nav-movil-icono-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </span>
+      <span>Parrilla</span>
+    </button>
+    <button type="button" class="nav-movil-btn" data-target="vista-locutores">
+      <span class="nav-movil-icono-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span>Equipo</span>
+    </button>
+    <button type="button" class="nav-movil-btn" data-target="vista-canales">
+      <span class="nav-movil-icono-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>
+      </span>
+      <span>Canales</span>
+    </button>
+  </nav>
+
+  <!-- Push element (solo visible en mÃ³vil) para empujar contenido por encima de la barra inferior -->
+  <div class="push" aria-hidden="true"></div>
+
+  <!-- Decoraciones animadas de Navidad (nieve + Ã¡rbolitos) -->
+  <!-- NOTA: La barra .nav-movil-inferior estÃ¡ diseÃ±ada para estar SIEMPRE visible en mÃ³viles -->
+  <div id="decoracionesNavidad" class="navidad-decoraciones oculto no-print" aria-hidden="true"></div>
+
+  <!-- NotificaciÃ³n flotante (reemplaza alert nativo) -->
+  <div id="toastNotificacion" class="toast oculto no-print" role="status"></div>
+
+  <datalist id="lista-titulares"></datalist>
+  <datalist id="lista-locutores"></datalist>
+
+  <!-- Styles for accessibility features -->
+  <style>
+    /* Skip link - hidden until focused for accessibility */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 6px;
+      background: var(--elemento, #090E1A);
+      color: var(--fondo, #fff);
+      padding: 8px 12px;
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      z-index: 10000;
+      transition: top 0.3s;
+    }
+    .skip-link:focus {
+      top: 6px;
+    }
+
+    /* Toast container for aria-live announcements */
+    .toast-container {
+      position: fixed;
+      top: 50px;
+      right: 12px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 280px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #333;
+      color: #fff;
+      font-size: 0.875rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      pointer-events: auto;
+      animation: slideIn 0.3s ease-out;
+    }
+    .toast.error {
+      background: #dc2626;
+    }
+    .toast.success {
+      background: #059669;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(100%); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Push element para empujar contenido por encima de la barra de navegaciÃ³n mÃ³vil */
+    .push {
+      display: none;
+      height: 0;
+    }
+
+    @media (max-width: 768px) {
+      .push {
+        display: block;
+        height: 44px;
+        width: 100%;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .push {
+        display: none;
+        height: 0;
+        width: 100%;
+        flex-shrink: 0;
+      }
+    }
+
+    /*
+     * NOTA: La barra mÃ³vil (.nav-movil-inferior) estÃ¡ diseÃ±ada para estar SIEMPRE visible
+     * en mÃ³viles con position: fixed y bottom: 0. No requiere scroll para verla.
+     * El padding-bottom del contenedor principal ya fue ajustado para acomodarla.
+     * La barra se mantiene visible incluso al hacer scroll gracias a position: fixed.
+     * Para garantizar visibilidad total, se aÃ±adiÃ³ padding-bottom al contenedor principal
+     * y un elemento .push que actÃºa como reserva de espacio.
+     */
+
+    /* Garantizar que la barra mÃ³vil tenga prioridad de renderizado y no se oculte */
+    .nav-movil-inferior {
+      will-change: transform;
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-transform: translateZ(0);
+      -webkit-backface-visibility: hidden;
+    }
+  </style>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
